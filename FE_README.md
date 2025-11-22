@@ -23,7 +23,7 @@ React Router v7 – Client-side routing for pages like Dashboard, Chat, Settings
 
 React Query (TanStack Query) – Handles data fetching, caching, and synchronization with your backend APIs.
 
-Zustand or Redux Toolkit (optional) – For lightweight global state management (user info, selected Page, etc.).
+Zustand, Jotai or Redux Toolkit (optional) – For lightweight global state management (user info, selected Page, etc.).
 
 🔔 Real-time & Messaging
 
@@ -72,25 +72,23 @@ mfauto-frontend/
 │   │       ├── RouterProvider.tsx
 │   │       └── ThemeProvider.tsx
 │
-│   ├── features/                 # 🔹 Domain-specific modules (chat, auth, pages)
+│   ├── pages/                 # 🔹 Domain-specific modules, each folder contain one or few pages (chat, auth, pages)
 │   │   ├── auth/
 │   │   │   ├── api/              # Facebook login, token exchange
 │   │   │   ├── components/       # LoginButton, LogoutButton
 │   │   │   ├── hooks/
-│   │   │   └── pages/            # /login, /connect-page
+│   │           # /login, /connect-page
 │   │   │
-│   │   ├── chat/
+│   │   ├── chat/               # ChatDashboard.tsx
 │   │   │   ├── api/              # Fetch chat messages, send reply
 │   │   │   ├── components/       # MessageList, ChatInput, ChatHeader
 │   │   │   ├── hooks/            # useMessages, useSendMessage
-│   │   │   ├── pages/            # ChatDashboard.tsx
 │   │   │   └── types/
 │   │   │
-│   │   ├── pages/
+│   │   ├── pages/                # PagesDashboard.tsx
 │   │   │   ├── api/              # Fetch managed pages
 │   │   │   ├── components/       # PageList, PageCard
 │   │   │   ├── hooks/
-│   │   │   └── pages/            # PagesDashboard.tsx
 │   │   │
 │   │   ├── automation/
 │   │   │   ├── api/              # Integrate with n8n workflows
@@ -101,7 +99,6 @@ mfauto-frontend/
 │   │   └── settings/
 │   │       ├── components/       # AccountSettings, BillingInfo
 │   │       ├── hooks/
-│   │       └── pages/
 │   │
 │   ├── components/               # 🔹 Shared UI components (reusable)
 │   │   ├── ui/                   # shadcn/ui wrappers or custom styling
@@ -149,95 +146,165 @@ mfauto-frontend/
 └── tsconfig.json
 
 
-src/
-│
-├── app/                      # Main entry points, routes, providers
-│   ├── main.tsx              # App bootstrap (ReactDOM.createRoot)
-│   ├── App.tsx               # Root component with Router setup
-│   └── providers/            # Context + global providers
-│       ├── ThemeProvider.tsx
-│       ├── QueryProvider.tsx
-│       ├── AuthProvider.tsx
-│       └── ToastProvider.tsx
-│
-├── pages/                    # All route pages
-│   ├── auth/
-│   │   ├── LoginPage.tsx
-│   │   └── CallbackPage.tsx
-│   ├── dashboard/
-│   │   ├── DashboardPage.tsx
-│   │   ├── ChatPage.tsx
-│   │   ├── PagesManagementPage.tsx
-│   │   ├── WorkflowPage.tsx
-│   │   └── SettingsPage.tsx
-│   └── errors/
-│       ├── NotFoundPage.tsx
-│       └── UnauthorizedPage.tsx
-│
-├── layouts/                  # Reusable layout shells for pages
-│   ├── PageWrapper.tsx       # The core layout wrapper
-│   ├── AuthLayout.tsx        # Layout for login/signup pages
-│   ├── DashboardLayout.tsx   # Sidebar + navbar layout
-│   └── EmptyLayout.tsx       # For minimal pages (like callback)
-│
-├── shared/
-│   ├── components/
-│   │   ├── ui/               # shadcn & base UI components
-│   │   │   ├── Button.tsx
-│   │   │   ├── Input.tsx
-│   │   │   ├── Modal.tsx
-│   │   │   └── ...
-│   │   ├── layout/           # Navbar, Sidebar, Footer
-│   │   │   ├── Navbar.tsx
-│   │   │   ├── Sidebar.tsx
-│   │   │   └── Footer.tsx
-│   │   ├── chat/             # Chat-specific UI
-│   │   │   ├── ChatWindow.tsx
-│   │   │   ├── MessageBubble.tsx
-│   │   │   ├── MessageInput.tsx
-│   │   │   └── ...
-│   │   ├── forms/            # Form controls integrated with react-hook-form
-│   │   │   ├── FormField.tsx
-│   │   │   ├── FormLabel.tsx
-│   │   │   ├── FormErrorMessage.tsx
-│   │   │   └── FileUploader.tsx
-│   │   ├── system/           # Utility visual components
-│   │   │   ├── LoadingSpinner.tsx
-│   │   │   ├── EmptyState.tsx
-│   │   │   ├── ConfirmDialog.tsx
-│   │   │   └── ErrorBoundary.tsx
-│   │   └── index.ts          # Barrel export
-│   │
-│   ├── hooks/                # Custom React hooks
-│   │   ├── useAuth.ts
-│   │   ├── useFacebookApi.ts
-│   │   ├── useChatSocket.ts
-│   │   └── useTheme.ts
-│   │
-│   ├── utils/                # Helper functions
-│   │   ├── formatDate.ts
-│   │   ├── debounce.ts
-│   │   ├── storage.ts
-│   │   └── constants.ts
-│   │
-│   ├── types/                # Global TypeScript types
-│   │   ├── facebook.ts
-│   │   ├── chat.ts
-│   │   ├── user.ts
-│   │   └── index.ts
-│   │
-│   └── services/             # API services (React Query)
-│       ├── facebookApi.ts
-│       ├── chatApi.ts
-│       ├── pageApi.ts
-│       └── aiApi.ts
-│
-├── assets/                   # Static assets (images, icons, etc.)
-│   ├── images/
-│   └── icons/
-│
-├── routes/                   # Route config for React Router
-│   ├── index.tsx
-│   └── ProtectedRoute.tsx
-│
-└── index.html
+COmmon components in use:
+
+1. UI Foundations
+
+Reusable across all modules.
+
+Button – variants (primary, secondary, outline, ghost, destructive)
+
+Input, Textarea
+
+Select, MultiSelect
+
+Checkbox, Switch, RadioGroup
+
+Tooltip
+
+Badge
+
+Avatar
+
+Dialog (Modal)
+
+Drawer (for mobile side menus)
+
+DropdownMenu
+
+Tabs
+
+Accordion
+
+Table (basic + virtualized)
+
+Card (for dashboards, lists)
+
+Skeleton (loading placeholders)
+
+Pagination
+
+Toast / Notification
+
+🧭 Navigation Components
+2. Layout / Navigation
+
+Used across pages.
+
+Navbar – top navigation bar with logo, search, user profile
+
+Sidebar – collapsible menu for dashboard
+
+MobileMenu – overlay or drawer for small screens
+
+Breadcrumbs
+
+PageHeader – title + actions (buttons, filters)
+
+Footer
+
+💬 Chatbot-Specific Components
+3. Chat Management
+
+Key for your MFauto platform.
+
+ChatWindow – main conversation area
+
+MessageBubble – renders user / bot messages differently
+
+MessageInput – input box with attachments / send button
+
+ChatHeader – page name, status, actions (settings, refresh)
+
+TypingIndicator
+
+AIResponseLoading – animation while AI generates message
+
+MessageList – virtualized list for large histories
+
+ChatSidebar – list of users/conversations
+
+ConversationFilter – search or filter chat threads
+
+⚙️ Automation / Bot Settings Components
+4. Automation Tools
+
+Used for n8n workflow and bot configuration.
+
+WorkflowCard – display or edit automation
+
+TriggerList – display triggers like “New message”, “Keyword matched”
+
+ActionList – display actions like “Send message”, “Delay”, “Call AI”
+
+DelayPicker
+
+KeywordManager
+
+ConditionBuilder
+
+AIResponseTemplateEditor
+
+👥 User & Page Management Components
+5. User / Page
+
+For managing Facebook accounts and pages.
+
+PageList – connected pages
+
+PageCard – page info with connect/disconnect button
+
+AddPageButton – triggers Facebook OAuth
+
+UserProfileMenu
+
+PageSelectorDropdown
+
+🧰 Utility / System Components
+6. System / Utility
+
+Used throughout the app.
+
+ErrorBoundary – catch runtime errors gracefully
+
+LoadingSpinner
+
+EmptyState – show when no data found
+
+ConfirmDialog – confirmation before actions
+
+ProtectedRoute – auth-based routing
+
+ThemeSwitcher – light/dark toggle
+
+ScrollArea
+
+ResizablePanel – for split layouts (e.g., chat vs sidebar)
+
+DataFetcher – wrapper for React Query hooks
+
+🧩 Form Components
+7. Forms
+
+Reusable with react-hook-form + zod.
+
+FormField
+
+FormLabel
+
+FormErrorMessage
+
+FormSection – group of form fields
+
+FileUploader – for images or attachments
+
+🔒 Auth & Onboarding
+8. Authentication
+
+LoginForm
+
+FacebookConnectButton
+
+OAuthCallbackHandler
+
+OnboardingSteps – guide new users to connect their first page
